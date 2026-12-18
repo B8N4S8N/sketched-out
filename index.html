@@ -1,0 +1,31 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>SketchSpace AI — Quick Trace</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#121211;color:ivory;font:16px Arial}nav,section,footer{padding:22px 5vw;display:flex;align-items:center;justify-content:space-between;gap:20px}b{font-size:23px;letter-spacing:-1px}em,small{color:#daff44}button,a,label{cursor:pointer;color:inherit;text-decoration:none}button,label{border:none;border-radius:30px;background:#daff44;color:#111;padding:14px 20px;font:bold 15px Arial;display:inline-block}main{display:grid;grid-template-columns:41% 59%;align-items:center;overflow:hidden;min-height:78vh;padding:4vw 0 4vw 5vw}h1{font:1000 8vw/.87 Arial;letter-spacing:-.09em;margin:24px 0}p{line-height:1.5;color:#ccc;max-width:350px}small{font:12px monospace;letter-spacing:2px}article{perspective:1050px;position:relative}svg{width:94%;display:block;transform:rotateY(-19deg) rotateZ(4deg);transition:transform .45s;cursor:zoom-in;box-shadow:10px 9px #383932,20px 25px 45px #000}article.close svg{transform:scale(1.8);cursor:zoom-out}article button{position:absolute;bottom:3%;right:10%;background:ivory}section,footer{border-top:1px solid #444;flex-wrap:wrap}dialog{background:#171716;color:white;width:100%;height:100dvh;max-width:none;max-height:none;border:0;padding:0}#stage{height:65%;overflow:hidden;position:relative;touch-action:none;background:repeating-linear-gradient(45deg,#222 0 1px,#191919 1px 20px)}video,img{position:absolute;width:100%;height:100%;object-fit:contain}video{object-fit:cover}img{cursor:grab;user-select:none}aside{padding:14px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}input{accent-color:#daff44;vertical-align:middle}#note{width:100%}@media(max-width:740px){main{display:flex;flex-direction:column;align-items:start;padding:35px 6vw;gap:36px}h1{font-size:16vw}nav a{display:none}article{width:100%}svg{width:100%}#stage{height:55%}button,label{padding:12px}section{display:block}}
+</style>
+<nav><b>✳ SketchSpace <em>AI</em></b><a href="#plans">Memberships</a><button onclick="studio()">Open studio ↗</button></nav>
+<main><div><small>01 / QUICK TRACE</small><h1>Sketch<br>small.<br><em>Paint<br>huge.</em></h1><p>Bring your sketch to the wall. Line it up through your phone, fade the reference, and follow the lines with your brush.</p><button onclick="studio()">Try the mural ↗</button></div>
+<article onclick="this.classList.toggle('close');this.querySelector('button').textContent=this.classList.contains('close')?'− Step back':'+ Walk closer'">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 810" role="img" aria-label="Electric blue and coral sunburst surrounding a hand drawn eye">
+<defs><filter id="grain"><feTurbulence baseFrequency=".45" numOctaves="3"/></filter><pattern id="brick" width="150" height="84" patternUnits="userSpaceOnUse"><path d="M0 0H150M0 42H150M75 0V42M0 42V84" stroke="#111" stroke-width="3" opacity=".22"/></pattern></defs>
+<rect width="900" height="810" fill="#343aff"/><g id="rays"></g>
+<g transform="rotate(-14 450 405)" stroke="#151413" stroke-width="18"><path fill="#dbff48" d="M20 420Q410 -70 880 420Q450 920 20 420Z"/><path fill="ivory" d="M60 420Q430 42 840 420Q415 800 60 420Z"/><circle cx="450" cy="420" r="177" fill="#ff583b"/><circle cx="450" cy="420" r="115" fill="#121212"/><path fill="ivory" stroke="none" d="M465 260Q470 400 590 400Q460 410 455 550Q450 410 320 405Q450 400 465 260"/></g>
+<rect width="900" height="810" fill="url(#brick)"/><rect width="900" height="810" filter="url(#grain)" opacity=".33"/></svg><button>+ Walk closer</button></article></main>
+<section id="plans"><small>MEMBERSHIPS / PREVIEW</small><div><b>Sketch · Free</b><p>Import your art and trace with a steady phone.</p></div><div><b>Artist · Planned</b><p>Generate variations and anchor art to walls.</p></div><div><b>Crew · Planned</b><p>Share layouts with the artists on your team.</p></div></section>
+<dialog id="desk"><div id="stage"><video playsinline muted autoplay></video><img draggable="false" alt="Tracing reference"></div><aside><button id="cam">Start camera</button><label>Import art<input hidden type=file accept="image/*" id="upload"></label><button onclick="resetArt()">Reset</button><button onclick="desk.close()">Exit</button><span>Opacity <input aria-label="Opacity" id="fade" type=range value=65></span><span>Scale <input aria-label="Scale" id="size" type=range min=10 max=400 value=85></span><div id="note">Drag to align. Keep the phone still. Quick Trace follows the screen.</div></aside></dialog>
+<script>
+for(let i=0;i<36;i++)rays.innerHTML+='<path transform="rotate('+i*10+' 450 405)" fill="'+['#ff4d32','#121212','#f9eed5'][i%3]+'" d="M440 330L365 -300L485 -210Z"/>'
+const art=document.querySelector('img'),v=document.querySelector('video')
+art.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(document.querySelector('svg').outerHTML)
+let x=0,y=0,drag
+function render(){art.style.opacity=fade.value/100;art.style.transform='translate('+x+'px,'+y+'px) scale('+size.value/100+')'}
+function resetArt(){x=y=0;size.value=85;fade.value=65;render()}
+function studio(){desk.showModal();render()}
+fade.oninput=size.oninput=render
+stage.onpointerdown=e=>{drag=[e.clientX-x,e.clientY-y];stage.setPointerCapture(e.pointerId)}
+stage.onpointermove=e=>{if(drag){x=e.clientX-drag[0];y=e.clientY-drag[1];render()}}
+stage.onlostpointercapture=()=>drag=null
+upload.onchange=()=>{if(upload.files[0]){art.src=URL.createObjectURL(upload.files[0]);resetArt()}}
+function stopVideo(){v.srcObject?.getTracks().forEach(t=>t.stop());v.srcObject=null;cam.textContent='Start camera'}
+desk.onclose=stopVideo
+cam.onclick=async()=>{if(v.srcObject)return stopVideo();cam.disabled=true;try{v.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}});cam.textContent='Stop camera';if(!desk.open)stopVideo()}catch{note.textContent='Camera unavailable. Allow camera access or import a reference to practice.'}finally{cam.disabled=false}}
+</script></html>

@@ -10,12 +10,12 @@
 <rect width="900" height="810" fill="#343aff"/><g id="rays"></g>
 <g transform="rotate(-14 450 405)" stroke="#151413" stroke-width="18"><path fill="#dbff48" d="M20 420Q410 -70 880 420Q450 920 20 420Z"/><path fill="ivory" d="M60 420Q430 42 840 420Q415 800 60 420Z"/><circle cx="450" cy="420" r="177" fill="#ff583b"/><circle cx="450" cy="420" r="115" fill="#121212"/><path fill="ivory" stroke="none" d="M465 260Q470 400 590 400Q460 410 455 550Q450 410 320 405Q450 400 465 260"/></g>
 <rect width="900" height="810" fill="url(#brick)"/><rect width="900" height="810" filter="url(#grain)" opacity=".33"/></svg><button>+ Walk closer</button></article></main>
-<section id="plans"><small>MEMBERSHIPS / PREVIEW</small><div><b>Sketch · Free</b><p>Import your art and trace with a steady phone.</p></div><div><b>Artist · Planned</b><p>Generate variations and anchor art to walls.</p></div><div><b>Crew · Planned</b><p>Share layouts with the artists on your team.</p></div></section>
-<dialog id="desk"><div id="stage"><video playsinline muted autoplay></video><img draggable="false" alt="Tracing reference"></div><aside><button id="cam">Start camera</button><label>Import art<input hidden type=file accept="image/*" id="upload"></label><button onclick="resetArt()">Reset</button><button onclick="desk.close()">Exit</button><span>Opacity <input aria-label="Opacity" id="fade" type=range value=65></span><span>Scale <input aria-label="Scale" id="size" type=range min=10 max=400 value=85></span><div id="note">Drag to align. Keep the phone still. Quick Trace follows the screen.</div></aside></dialog>
+<section id="plans"><small>MEMBERSHIPS / PREVIEW</small><div><b>Sketch · Free</b><p>Import your art and trace with a steady phone.</p></div><div><b>Artist · Planned</b><p>Generate variations and edit your references.</p></div><div><b>Crew · Planned</b><p>Share layouts with the artists on your team.</p></div></section>
+<dialog id="desk"><div id="stage"><video playsinline muted autoplay></video><img draggable="false" alt="Tracing reference"></div><aside><button id="wallAR">Wall AR β</button><button onclick="cloud.showModal()">My murals</button><button id="cam">Start camera</button><label>Import art<input hidden type=file accept="image/*" id="upload"></label><button onclick="resetArt()">Reset</button><button onclick="desk.close()">Exit</button><span>Opacity <input aria-label="Opacity" id="fade" type=range value=65></span><span>Scale <input aria-label="Scale" id="size" type=range min=10 max=400 value=85></span><div id="note">Drag to align. Keep the phone still. Quick Trace follows the screen.</div></aside></dialog>
 <script>
 for(let i=0;i<36;i++)rays.innerHTML+='<path transform="rotate('+i*10+' 450 405)" fill="'+['#ff4d32','#121212','#f9eed5'][i%3]+'" d="M440 330L365 -300L485 -210Z"/>'
 const art=document.querySelector('img'),v=document.querySelector('video')
-art.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(document.querySelector('svg').outerHTML)
+art.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(document.querySelector("svg").outerHTML.replace("<svg ",'<svg width="1800" height="1620" '))
 let x=0,y=0,drag
 function render(){art.style.opacity=fade.value/100;art.style.transform='translate('+x+'px,'+y+'px) scale('+size.value/100+')'}
 function resetArt(){x=y=0;size.value=85;fade.value=65;render()}
@@ -28,4 +28,92 @@ upload.onchange=()=>{if(upload.files[0]){art.src=URL.createObjectURL(upload.file
 function stopVideo(){v.srcObject?.getTracks().forEach(t=>t.stop());v.srcObject=null;cam.textContent='Start camera'}
 desk.onclose=stopVideo
 cam.onclick=async()=>{if(v.srcObject)return stopVideo();cam.disabled=true;try{v.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}});cam.textContent='Stop camera';if(!desk.open)stopVideo()}catch{note.textContent='Camera unavailable. Allow camera access or import a reference to practice.'}finally{cam.disabled=false}}
+</script><style>input:not([type=range]),select{padding:10px;max-width:100%;font-size:16px}#cloud{height:auto;max-width:440px;padding:24px}#cloud input,#cloud button,#cloud select{margin-block:6px}#cloud input{display:block;width:100%}#hud{position:fixed;bottom:5%;left:4%;background:#111c;color:white;padding:12px;width:92%}#hud[hidden],[hidden]{display:none!important}dialog::backdrop{background:#000b}</style>
+<dialog id="cloud"><button onclick="cloud.close()">Back</button><h2>My murals</h2>
+<form id="login"><input aria-label="Email" type=email required placeholder="Email" id="mail"><input type=password aria-label="Password" required minlength=8 placeholder="Password · 8+ characters" id="pass"><button>Sign in</button> <button value="join">Create account</button></form>
+<div id="libraryPanel" hidden><input id="titleField" maxlength=120 placeholder="Mural title"><button id="saveArt">Save new copy</button><p>Saved work</p><div id="works"></div><button id="signout">Sign out</button></div><p role=status id="info">Connecting…</p></dialog>
+<div id="hud" hidden><p id="guide"></p><button id="place">Place</button> <button id="leave">Exit AR</button><br>Width <input type=range id="widthAR" min=20 max=800 value=180><output id="meters"></output><br>Opacity <input type=range id="alphaAR" value=65></div>
+<script type=module>
+import {artistAccount} from './auth.mjs'
+const $=id=>document.getElementById(id),say=t=>$('info').textContent=t
+try{
+const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm')
+const url='https://zskwdvwlbwbdhbxdyvlz.supabase.co',key='sb_publishable_GpPL122y4nzn_Hr4kyCyAg_2vh7I1m8'
+let db
+const account=artistAccount((...args)=>db=createClient(...args),url,key)
+let uid
+const bucket=db.storage.from('mural-art')
+async function run(fn){try{await fn()}catch(e){say(e.message)}}
+async function refresh(){
+const who=uid,rows=await account.list()
+if(who!==uid)return
+$('works').replaceChildren()
+for(const row of rows){
+let button=document.createElement('button');button.textContent=row.title
+button.onclick=()=>run(async()=>{
+let l=row.layout,{data,error}=await bucket.download(l.path)
+if(error)throw error
+if(uid!==who)return
+art.src=URL.createObjectURL(data);size.value=l.scale;fade.value=l.opacity;x=l.x*stage.clientWidth;y=l.y*stage.clientHeight;render();cloud.close()
+})
+$('works').append(button,' ')
+}}
+account.observe((event,session)=>{
+uid=session?.user.id;login.hidden=!!uid;libraryPanel.hidden=!uid;works.replaceChildren();say(uid?'Private library':'Use email and password.')
+if(uid)setTimeout(()=>run(refresh),0)
+})
+login.onsubmit=e=>{e.preventDefault();run(async()=>{const join=e.submitter.value==='join';const result=await account[join?'register':'login'](mail.value.trim(),pass.value);pass.value='';if(!result.session)say('Check your email to confirm, then return to sign in.')})}
+signout.onclick=()=>run(async()=>{await account.logout();location.reload()})
+saveArt.onclick=()=>run(async()=>{
+saveArt.disabled=true
+try{
+let title=titleField.value.trim()
+if(!title)throw Error('Name your mural first.')
+let file=await (await fetch(art.src)).blob()
+if(file.type.startsWith('image/svg')){let canvas=document.createElement('canvas');canvas.width=1800;canvas.height=1620;canvas.getContext('2d').drawImage(art,0,0,1800,1620);file=await new Promise(r=>canvas.toBlob(r))}
+if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>26214400)throw Error('Use PNG, JPEG or WebP up to 25 MiB.')
+const path=uid+'/'+crypto.randomUUID()+'.'+file.type.split('/')[1]
+const layout={path,x:x/stage.clientWidth,y:y/stage.clientHeight,scale:size.value,opacity:fade.value}
+say('Saving…')
+const {error}=await bucket.upload(path,file);if(error)throw error
+try{await account.save(title,layout)}catch(e){await bucket.remove([path]);throw e}
+say('Saved privately.');await refresh()
+}finally{saveArt.disabled=false}
+})
+}catch(e){say('Cloud connection unavailable. Quick Trace still works.');login.hidden=true}
+</script><script>
+wallAR.onclick=async()=>{
+if(!navigator.xr){note.textContent='Wall AR needs a WebXR browser and compatible phone. Quick Trace is available.';return}
+let session,renderer,source,mesh
+try{
+stopVideo()
+session=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['hit-test','dom-overlay'],domOverlay:{root:hud}})
+session.onend=()=>{source?.cancel();renderer?.setAnimationLoop(null);mesh?.geometry.dispose();mesh?.material.map.dispose();mesh?.material.dispose();renderer?.dispose();hud.hidden=true;if(!desk.open)studio()}
+desk.close();hud.hidden=false;leave.onclick=()=>session.end();guide.textContent='Loading wall tracking…'
+const T=await import('https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js')
+renderer=new T.WebGLRenderer({alpha:true,antialias:true})
+renderer.xr.enabled=true;renderer.xr.setReferenceSpaceType('local')
+await renderer.xr.setSession(session)
+source=await session.requestHitTestSource({space:await session.requestReferenceSpace('viewer')})
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(),texture=new T.Texture(art)
+await art.decode();texture.colorSpace=T.SRGBColorSpace;texture.needsUpdate=true
+mesh=new T.Mesh(new T.PlaneGeometry(1,art.naturalHeight/art.naturalWidth),new T.MeshBasicMaterial({map:texture,side:T.DoubleSide,transparent:true}))
+scene.add(mesh);let locked=false
+alphaAR.value=fade.value;place.disabled=true;place.textContent='Place'
+place.onclick=()=>{locked=!locked;place.textContent=locked?'Reposition':'Place'}
+renderer.setAnimationLoop((time,frame)=>{
+if(!locked){
+const pose=frame.getHitTestResults(source)[0]?.getPose(renderer.xr.getReferenceSpace())
+mesh.visible=false
+if(pose){
+const m=new T.Matrix4().fromArray(pose.transform.matrix),normal=new T.Vector3().setFromMatrixColumn(m,1)
+if(Math.abs(normal.y)<.28){
+mesh.position.setFromMatrixPosition(m);mesh.rotation.y=Math.atan2(normal.x,normal.z);mesh.visible=true
+}}
+place.disabled=!mesh.visible}
+guide.textContent=locked?'Placed for this session':mesh.visible?'Wall found. Tap Place.':'Aim at a textured wall and move slowly.'
+mesh.scale.setScalar(widthAR.value/100);meters.value=widthAR.value/100+' m';mesh.material.opacity=alphaAR.value/100;renderer.render(scene,camera)
+})
+}catch(e){if(session)await session.end().catch(()=>{});note.textContent='Wall AR unavailable or permission denied. Try Quick Trace.'}
+}
 </script></html>

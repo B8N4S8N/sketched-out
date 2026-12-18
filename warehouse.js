@@ -129,9 +129,9 @@ proof.onclick=e=>{
 }
 flip.onclick=()=>{showInk=!showInk;refresh()}
 discard.onclick=()=>prep.close()
-let candidate
+let candidate,newName
 function openPrep(data,url,studioMode,reopen=false){
- draft=data;candidate=url;fromStudio=studioMode
+ newName=null;draft=data;candidate=url;fromStudio=studioMode
  let white=0,count=0,mid=0
  for(let i=0;i<data.data.length;i+=28){
  const p=data.data,t=(p[i]+p[i+1]+p[i+2])/3
@@ -147,8 +147,8 @@ function openPrep(data,url,studioMode,reopen=false){
 }
 for(const input of [demoFile,upload])input.onchange=async()=>{
  if(!input.files[0])return
- const img=new Image();img.src=URL.createObjectURL(input.files[0]);input.value=''
- try{await img.decode();openPrep(source(img),img.src,input===upload)}catch{alert('Try a JPEG, WebP or PNG image.')}
+ const img=new Image();img.dataset.name=input.files[0].name;img.src=URL.createObjectURL(input.files[0]);input.value=''
+ try{await img.decode();openPrep(source(img),img.src,input===upload);newName=img.dataset.name}catch{alert('Try a JPEG, WebP or PNG image.')}
 }
 tuneArt.onclick=()=>{if(active)openPrep(active,originalURL,false,true)}
 editArt.onclick=async()=>{await art.decode();if(art.src===lastArt||art.src===initial.src)openPrep(active,originalURL,true,true);else openPrep(source(art),art.src,true)}
@@ -158,7 +158,7 @@ applyArt.onclick=()=>{
  settings=[bgChoice.value,swatch.value,tol.value,kind.value,detail.value,fold.value]
  mural(preview)
  lastArt=!showInk&&bgChoice.value==='keep'?originalURL:(showInk?preview.sketch:preview.base).toDataURL()
- art.src=lastArt;resetArt();prep.close()
+ if(newName)freshTitle(newName);art.src=lastArt;resetArt();prep.close()
  if(!fromStudio)scrollTo(0,(ride.offsetHeight-$('screen').clientHeight)*(showInk?.27:.63))
  queue()
 }

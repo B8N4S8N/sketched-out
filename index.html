@@ -6,7 +6,7 @@
 body{background:#10110f;--acid:#e2ff3c;color:#f7f6e9}button,label{background:var(--acid);transition:filter .2s}button:hover,label:hover{filter:brightness(.88)}nav{position:fixed;inset:0 0 auto;z-index:10;background:linear-gradient(#090a09c9,transparent);padding:22px 4vw}nav b{font-weight:1000;letter-spacing:-1.8px;transform:skew(-10deg);font-size:26px}nav b i{color:var(--acid)}#ride{height:390svh}#screen{height:100svh;position:sticky;top:0;overflow:hidden;background:radial-gradient(#45433a,#0c0d0b 75%)}#room3{position:absolute;inset:0;overflow:hidden;background:#181914;isolation:isolate}#room3 canvas{position:absolute;transform-origin:0 0;left:0;top:0;will-change:transform}#room3:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 58% 48%,transparent 28%,#06080555 84%,#030402ab);pointer-events:none}#glass{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#080a07ef,transparent 63%),linear-gradient(0deg,#060705c9,transparent 23%)}#headline{position:absolute;left:4vw;top:22%;pointer-events:none}#headline h1{font:1000 clamp(66px,7.65vw,166px)/.84 Arial;letter-spacing:-.088em;text-transform:uppercase;margin:22px 0;transform:skew(-6deg)}#headline em{font-style:normal;color:var(--acid)}#headline p{font-size:18px;color:#f7f5e8;max-width:320px}#actions{position:absolute;bottom:5%;left:4vw;right:4vw;display:flex;align-items:center;gap:12px;justify-content:space-between}#actions label{color:white;border:1px solid #ffffff80;background:#121310a8}#actions small{color:white;letter-spacing:1px}#rail{height:3px;background:#ffffff30;position:absolute;bottom:0;width:100%}#bar{background:var(--acid);height:100%;transform-origin:left}#finish{position:absolute;left:5%;top:35%;font:bold italic 7.3vw/.9 Arial;letter-spacing:-.08em;opacity:0;pointer-events:none}#phone{position:absolute;inset:0;border:8px solid #161714;border-radius:35px;box-shadow:inset 0 0 0 2px #000;opacity:0;pointer-events:none}#phone:before{content:'';position:absolute;left:39%;width:22%;top:8px;background:black;border-radius:30px;height:12px}#phone:after{content:'◉';position:absolute;bottom:4%;left:50%;transform:translateX(-50%);font-size:42px}#play{padding:7vw 5vw;display:block;background:#e2ff3c;color:#10110f}#play h2{font:bold 7vw/.93 Arial;letter-spacing:-.075em;margin:0 0 25px}#play p{color:#252520;font-size:19px;max-width:540px}#play button{background:#10110f;color:white}#plans{padding:55px 5vw}#plans div{max-width:265px}#desk aside{gap:7px}#desk aside button,#desk aside label{padding:11px 14px}#desk{overflow:auto}
 @media(max-width:750px){nav b{font-size:21px}#headline{top:12%;left:6%}#headline h1{font-size:min(13.6vw,6svh);margin:12px 0}#headline p{font-size:15px;max-width:285px;display:block;margin-top:18px;text-shadow:0 2px 6px black}#glass{background:linear-gradient(#070706d9,transparent 55%,#08090500 72%,#080905df)}#actions{bottom:4%;left:5%}#actions small{font-size:10px}#finish{top:12%;left:7%;font-size:12vw}#play{padding:65px 6vw}#play h2{font-size:12vw}#play p{font-size:17px}#plans div{margin-top:26px}#desk #stage{height:48%}}
 </style>
-<nav><b><i>///</i> SKETCHED OUT</b><a href="#play">Real projects</a><button onclick="studio()">Open studio</button></nav>
+<nav><b><i>///</i> SKETCHED OUT</b><a href="#play">Real projects</a><button onclick="dashboard()">Open studio</button></nav>
 <div id="ride"><div id="screen">
 <div id="room3" aria-label="Warehouse mural wrapping around a concrete corner"><div id="phone"></div></div>
 <div id="glass"></div><div id="headline"><small>MURAL TRACING / 3D PREVIEW</small><h1>You could<br><em>paint this.</em></h1><p>See your sketch on a real wall through your phone. Fade the image and trace it in pencil before you pick up a brush.</p></div>
@@ -47,14 +47,60 @@ makeJpg.onclick=()=>{let a=document.createElement('a');a.download='wall-study.jp
 <rect width="900" height="810" fill="#343aff"/><g id="rays"></g>
 <g transform="rotate(-14 450 405)" stroke="#151413" stroke-width="18"><path fill="#dbff48" d="M20 420Q410 -70 880 420Q450 920 20 420Z"/><path fill="ivory" d="M60 420Q430 42 840 420Q415 800 60 420Z"/><circle cx="450" cy="420" r="177" fill="#ff583b"/><circle cx="450" cy="420" r="115" fill="#121212"/><path fill="ivory" stroke="none" d="M465 260Q470 400 590 400Q460 410 455 550Q450 410 320 405Q450 400 465 260"/></g>
 <rect width="900" height="810" fill="url(#brick)"/><rect width="900" height="810" filter="url(#grain)" opacity=".33"/></svg><button>+ Walk closer</button></div>
-<section id="plans"><b>Try your first wall free.</b><p>Make a mockup or start tracing without an account. Quick Trace needs a steady phone. Wall AR is experimental on compatible devices. Corner previews use a still photo.</p><button onclick="studio()">Open studio</button></section>
-<dialog id="desk"><div id="stage"><video playsinline muted autoplay></video><img draggable="false" alt="Tracing reference"></div><aside><button id="openChecks">Checkpoints</button><button id="launchCorner">Corner studio</button><button id="wallAR">Wall AR β</button><button onclick="cloud.showModal()">My murals</button><button id="editArt">Edit art</button><button id="cam">Start camera</button><label>Import art<input hidden type=file accept="image/*" id="upload"></label><button onclick="resetArt()">Reset</button><button onclick="desk.close()">Exit</button><span>Opacity <input aria-label="Opacity" id="fade" type=range value=65></span><span>Scale <input aria-label="Scale" id="size" type=range min=10 max=400 value=85></span><div hidden id="toolsRow"><button id="markDone">Mask painted areas</button><button id="unmask">Undo mask</button><button id="manualAlign">Exit match</button></div><div id="note">Drag to align. Keep the phone still. Quick Trace follows the screen.</div></aside></dialog>
+<section id="plans"><b>Try your first wall free.</b><p>Make a mockup or start tracing without an account. Quick Trace needs a steady phone. Wall AR is experimental on compatible devices. Corner previews use a still photo.</p><button onclick="dashboard()">Open studio</button></section>
+<style>
+#board,#desk{background:#101110;color:#faf9f4;font-family:Arial,sans-serif}
+#board{padding:0 5vw 60px}#board header,#desk header,.split{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#board header,#desk header{padding:15px 0;border-bottom:1px solid #373935}
+#board button,#desk button,#desk label,#board label{font-size:14px;padding:12px 16px}
+#board button:not(.lime),#desk button:not(.lime),#desk label{background:#292a29;color:#f1f1ef}
+#board button:hover,#desk button:hover{box-shadow:inset 0 0 0 1px #c5de48}
+#board h2{font-size:clamp(38px,6vw,76px);letter-spacing:-.07em;margin:32px 0 24px}
+#board header b{font-style:italic}#board i{color:#daff44}
+#board img{position:static;object-fit:cover;display:block}
+#banner{display:grid;grid-template-columns:1fr 42%;background:#20211e;border-radius:19px;overflow:hidden;margin:0 0 18px}
+#banner>div{padding:clamp(18px,4vw,54px)}#banner h3{font-size:clamp(26px,4vw,52px);line-height:.98;letter-spacing:-.055em;margin:14px 0}
+#banner img{min-height:100%;height:0;object-position:44% 42%}
+#banner p{font-size:15px}#board .split{margin:30px 0 15px}
+#tiles{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+#tiles .tile{background:#20211e;border-radius:14px;overflow:hidden;min-width:0}
+#tiles button.openTile{display:block;text-align:left;padding:0;width:100%;border-radius:0;background:transparent}
+#tiles img{height:185px;object-fit:contain;background:#30312e}
+#tiles strong,#tiles time{display:block;padding:12px 14px 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tiles time{font-size:12px;padding:0 14px;color:#bdc0b7}
+#tiles .tile button.mini{padding:8px 10px;margin:10px 4px;font-size:12px}
+#desk[open]{display:grid;grid-template-columns:1fr 320px;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+#desk header{grid-column:1/-1;padding:12px}#desk #stage{height:100%;width:100%;background-color:#212220;background-image:radial-gradient(#434440 1px,transparent 1px);background-size:19px 19px}
+#desk aside{display:block;overflow:auto;padding:18px;border-left:1px solid #343531}
+#desk .group{border-bottom:1px solid #393938;padding:14px 0;display:flex;flex-wrap:wrap;gap:8px}
+#desk .group small{width:100%;color:#bdbfbb;font-size:11px;margin-bottom:5px}
+#desk .group span{width:100%;display:grid;align-items:center;grid-template-columns:78px 1fr 45px;font-size:14px}
+#desk input[type=range]{min-width:0;width:95%}#desk input[type=text],#board input[type=search]{background:#20211e;color:ivory;border:1px solid #454641;padding:11px;border-radius:10px;min-width:0;font-size:16px}
+#desk input[type=text]{flex:1;width:85px}#note{font-size:14px;color:#d9dccf;line-height:1.4;padding:10px 0}
+#desk #savedMsg{font-size:13px;color:#daff44}#board .launch{display:flex;flex-wrap:wrap;gap:9px}
+@media(max-width:780px){#desk[open]{grid-template-columns:1fr;grid-template-rows:auto minmax(220px,1fr) min(39dvh,325px);overflow:auto}#desk aside{padding:0 14px 25px}#tiles{grid-template-columns:1fr 1fr;gap:9px}#tiles img{height:128px}#board header b{font-size:18px}#board button,#desk button,#desk label,#board label{padding:11px;font-size:13px}#banner{grid-template-columns:59% 41%}#banner p{font-size:13px}#board .split input{width:100%}}
+</style>
+<dialog id="board"><header><b><i>///</i> SKETCHED OUT</b><button onclick="board.close()">Back to site</button></header>
+<h2>My studio</h2>
+<div id="banner"><div><small>WORKSPACE</small><h3 id="currentTitle">From sketch<br>to wall.</h3><p>Pick up your current design or start with the studio artwork.</p><button class="lime" id="continueWork">Open canvas</button></div><img id="cover" alt="Current artwork"></div>
+<div class="launch"><button class="lime" id="blankDesign">+ New design</button><label tabindex="0" role="button" onkeydown="if(event.key==='Enter')newFile.click()">Import artwork<input id="newFile" type="file" accept="image/*" hidden></label><button id="cloudBtn">Cloud library</button><button id="cornerBtn">Corner studio</button><button onclick="mock.showModal()">Room mockup</button></div>
+<div class="split"><b>Recent projects</b><input type="search" id="queryProjects" placeholder="Search this device" aria-label="Search this device"></div>
+<p style="max-width:none;font-size:14px">Device saves stay in this browser. Anyone using this browser can open them. Sign in to save a separate cloud copy.</p>
+<div id="tiles"></div><p id="boardNote" role="status"></p></dialog>
+<dialog id="desk"><header><button id="allProjects">‹ Projects</button><input id="projectTitle" type="text" placeholder="Untitled mural" maxlength="120" aria-label="Project title"><button class="lime" id="localSave">Save</button><button onclick="desk.close()" aria-label="Close">×</button></header>
+<div id="stage"><video playsinline muted autoplay></video><img draggable="false" alt="Tracing reference"></div>
+<aside><div id="savedMsg" role="status">Device saves keep editable layers. Cloud copies keep the rendered image.</div>
+<div class="group"><small>01 / CANVAS</small><button class="lime" id="editLayers">Design layers</button><label>Import art<input hidden type=file accept="image/*" id="upload"></label><button id="editArt">Edit art</button><button onclick="resetArt()">Reset</button>
+<span>Opacity <input aria-label="Opacity" id="fade" type=range value=65><output id="fadeOut"></output></span><span>Scale <input aria-label="Scale" id="size" type=range min=10 max=400 value=85><output id="sizeOut"></output></span></div>
+<div class="group"><small>02 / AT THE WALL</small><button class="lime" id="cam">Start camera</button><button id="wallAR">Wall AR β</button><button id="launchCorner">Corner studio</button><button id="openChecks">Checkpoints</button>
+<div hidden id="toolsRow"><button id="markDone">Mask painted areas</button><button id="unmask">Undo mask</button><button id="manualAlign">Exit match</button></div><div id="note">Drag to align. Keep the phone still. Quick Trace follows the screen.</div></div>
+<div class="group"><small>03 / PROJECT</small><button id="localCopy">Save a copy</button><button onclick="titleField.value=projectTitle.value;cloud.showModal()">Cloud library</button><button id="roomBtn">Room mockup</button></div></aside></dialog>
 <script>
 for(let i=0;i<36;i++)rays.innerHTML+='<path transform="rotate('+i*10+' 450 405)" fill="'+['#ff4d32','#121212','#f9eed5'][i%3]+'" d="M440 330L365 -300L485 -210Z"/>'
 const art=document.querySelector('img'),v=document.querySelector('video')
 art.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(document.querySelector("svg").outerHTML.replace("<svg ",'<svg width="1800" height="1620" '))
 let x=0,y=0,drag
-function render(){art.style.opacity=fade.value/100;art.style.transform='translate('+x+'px,'+y+'px) scale('+size.value/100+')'}
+function render(){fadeOut.value=fade.value+"%";sizeOut.value=size.value+"%";art.style.opacity=fade.value/100;art.style.transform='translate('+x+'px,'+y+'px) scale('+size.value/100+')'}
 function resetArt(){x=y=0;size.value=85;fade.value=65;render()}
 function studio(){desk.showModal();render()}
 fade.oninput=size.oninput=render
@@ -68,8 +114,8 @@ cam.onclick=async()=>{if(v.srcObject)return stopVideo();cam.disabled=true;try{v.
 </script><style>input:not([type=range]),select{padding:10px;max-width:100%;font-size:16px}#cloud{height:auto;max-width:440px;padding:24px}#cloud input,#cloud button,#cloud select{margin-block:6px}#cloud input{display:block;width:100%}#hud{position:fixed;bottom:5%;left:4%;background:#111c;color:white;padding:12px;width:92%}#hud[hidden],[hidden]{display:none!important}dialog::backdrop{background:#000b}</style>
 <dialog id="cloud"><button onclick="cloud.close()">Back</button><h2>My murals</h2>
 <form id="login"><input aria-label="Email" type=email required placeholder="Email" id="mail"><input type=password aria-label="Password" required minlength=8 placeholder="Password · 8+ characters" id="pass"><button>Sign in</button> <button value="join">Create account</button></form>
-<div id="libraryPanel" hidden><input id="titleField" maxlength=120 placeholder="Mural title"><button id="saveArt">Save new copy</button><p>Saved work</p><div id="works"></div><button id="signout">Sign out</button></div><p role=status id="info">Connecting…</p></dialog>
-<div id="hud" hidden><p id="guide"></p><button id="place">Place</button> <button id="leave">Exit AR</button><br>Width <input type=range id="widthAR" min=20 max=800 value=180><output id="meters"></output><br>Opacity <input type=range id="alphaAR" value=65></div>
+<div id="libraryPanel" hidden><input id="titleField" maxlength=120 placeholder="Mural title"><button id="saveArt">Save rendered copy</button><p>Saved work</p><div id="works"></div><button id="signout">Sign out</button></div><p role=status id="info">Connecting…</p></dialog>
+<style>#hud{inset:0;width:100%;padding:0;background:transparent;pointer-events:none}#arBar{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));left:4%;width:92%;background:#111e;padding:12px;box-sizing:border-box;border-radius:16px;pointer-events:auto;max-height:60vh;overflow:auto}#arBar{touch-action:pan-y}#edit3 summary{padding:12px;color:#daff44}#sliders3>div{display:grid;grid-template-columns:105px 1fr 44px;gap:6px;font-size:14px;padding:6px}#sliders3 input{width:100%;max-width:none}#arBar button{padding:12px 10px;margin:3px;font-size:14px;touch-action:manipulation}#guide{margin:4px 0}#arBar input{max-width:45%}</style><div id="hud" hidden><div id="arBar"><p id="guide"></p><button id="place">Place</button> <button id="manualAR">Manual distance</button> <button id="leave">Exit AR</button><div id="depthRow" hidden>Distance <input type="range" id="distanceAR" min="25" max="800" value="150" step="5"><output id="distanceLabel"></output></div><br>Width <input type=range id="widthAR" min=20 max=800 value=180><output id="meters"></output><br>Opacity <input type=range id="alphaAR" value=65><details id="edit3" hidden><summary>Adjust shape & position</summary><select id="form3" aria-label="Surface"><option value="flat">Flat wall</option><option value="scan">Scan contour · beta</option><option value="outer">Outside corner</option><option value="inner">Inside corner</option><option value="square">Square column</option><option value="round">Round column</option><option value="concave">Curved inside wall</option></select><button id="reset3">Reset</button><button id="rescan3" hidden>Rescan</button><div id="sliders3"><div id="rowside">Left / right <input aria-label="Left / right" type="range" id="arside" min="-300" max="300" value="0"><output>0</output></div><div id="rowup">Up / down <input aria-label="Up / down" type="range" id="arup" min="-300" max="300" value="0"><output>0</output></div><div id="rowout">Depth <input aria-label="Depth" type="range" id="arout" min="-200" max="200" value="0"><output>0</output></div><div id="rowstretch">Height % <input aria-label="Height %" type="range" id="arstretch" min="10" max="350" value="100"><output>100</output></div><div id="rowslant">Skew <input aria-label="Skew" type="range" id="arslant" min="-75" max="75" value="0"><output>0</output></div><div id="rowroll">Rotate <input aria-label="Rotate" type="range" id="arroll" min="-180" max="180" value="0"><output>0</output></div><div id="rowyaw">Turn <input aria-label="Turn" type="range" id="aryaw" min="-180" max="180" value="0"><output>0</output></div><div id="rowpitch">Tilt <input aria-label="Tilt" type="range" id="arpitch" min="-90" max="90" value="0"><output>0</output></div><div id="rowradius">Radius (cm) <input aria-label="Radius (cm)" type="range" id="arradius" min="5" max="800" value="50"><output>50</output></div><div id="rowcolumn">Square side (cm) <input aria-label="Square side (cm)" type="range" id="arcolumn" min="10" max="500" value="60"><output>60</output></div><div id="rowbend">Corner angle <input aria-label="Corner angle" type="range" id="arbend" min="0" max="85" value="45"><output>45</output></div></div></details></div></div>
 <script type=module>
 import {artistAccount} from './auth.mjs'
 const $=id=>document.getElementById(id),say=t=>$('info').textContent=t
@@ -91,7 +137,7 @@ button.onclick=()=>run(async()=>{
 let l=row.layout,{data,error}=await bucket.download(l.path)
 if(error)throw error
 if(uid!==who)return
-art.src=URL.createObjectURL(data);size.value=l.scale;fade.value=l.opacity;x=l.x*stage.clientWidth;y=l.y*stage.clientHeight;render();cloud.close()
+muralID=null;projectTitle.value=row.title;window.layerDoc=null;window.arLayout=l.ar||null;art.src=URL.createObjectURL(data);size.value=l.scale;fade.value=l.opacity;x=l.x*stage.clientWidth;y=l.y*stage.clientHeight;render();cloud.close()
 })
 $('works').append(button,' ')
 }}
@@ -110,7 +156,7 @@ let file=await (await fetch(art.src)).blob()
 if(file.type.startsWith('image/svg')){let canvas=document.createElement('canvas');canvas.width=1800;canvas.height=1620;canvas.getContext('2d').drawImage(art,0,0,1800,1620);file=await new Promise(r=>canvas.toBlob(r))}
 if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>26214400)throw Error('Use PNG, JPEG or WebP up to 25 MiB.')
 const path=uid+'/'+crypto.randomUUID()+'.'+file.type.split('/')[1]
-const layout={path,x:x/stage.clientWidth,y:y/stage.clientHeight,scale:size.value,opacity:fade.value}
+const layout={path,ar:window.arLayout||null,x:x/stage.clientWidth,y:y/stage.clientHeight,scale:size.value,opacity:fade.value}
 say('Saving…')
 const {error}=await bucket.upload(path,file);if(error)throw error
 try{await account.save(title,layout)}catch(e){await bucket.remove([path]);throw e}
@@ -120,40 +166,200 @@ say('Saved privately.');await refresh()
 }catch(e){say('Cloud connection unavailable. Quick Trace still works.');login.hidden=true}
 </script><script>
 wallAR.onclick=async()=>{
-if(!navigator.xr){note.textContent='Wall AR needs a WebXR browser and compatible phone. Quick Trace is available.';return}
-let session,renderer,source,mesh
-try{
-stopVideo()
-session=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['hit-test','dom-overlay'],domOverlay:{root:hud}})
-session.onend=()=>{source?.cancel();renderer?.setAnimationLoop(null);mesh?.geometry.dispose();mesh?.material.map.dispose();mesh?.material.dispose();renderer?.dispose();hud.hidden=true;if(!desk.open)studio()}
-desk.close();hud.hidden=false;leave.onclick=()=>session.end();guide.textContent='Loading wall tracking…'
-const T=await import('https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js')
-renderer=new T.WebGLRenderer({alpha:true,antialias:true})
-renderer.xr.enabled=true;renderer.xr.setReferenceSpaceType('local')
-await renderer.xr.setSession(session)
-source=await session.requestHitTestSource({space:await session.requestReferenceSpace('viewer')})
-const scene=new T.Scene(),camera=new T.PerspectiveCamera(),texture=new T.Texture(art)
-await art.decode();texture.colorSpace=T.SRGBColorSpace;texture.needsUpdate=true
-mesh=new T.Mesh(new T.PlaneGeometry(1,art.naturalHeight/art.naturalWidth),new T.MeshBasicMaterial({map:texture,side:T.DoubleSide,transparent:true}))
-scene.add(mesh);let locked=false
-alphaAR.value=fade.value;place.disabled=true;place.textContent='Place'
-place.onclick=()=>{locked=!locked;place.textContent=locked?'Reposition':'Place'}
-renderer.setAnimationLoop((time,frame)=>{
-if(!locked){
-const pose=frame.getHitTestResults(source)[0]?.getPose(renderer.xr.getReferenceSpace())
-mesh.visible=false
-if(pose){
-const m=new T.Matrix4().fromArray(pose.transform.matrix),normal=new T.Vector3().setFromMatrixColumn(m,1)
-if(Math.abs(normal.y)<.28){
-mesh.position.setFromMatrixPosition(m);mesh.rotation.y=Math.atan2(normal.x,normal.z);mesh.visible=true
-}}
-place.disabled=!mesh.visible}
-guide.textContent=locked?'Placed for this session':mesh.visible?'Wall found. Tap Place.':'Aim at a textured wall and move slowly.'
-mesh.scale.setScalar(widthAR.value/100);meters.value=widthAR.value/100+' m';mesh.material.opacity=alphaAR.value/100;renderer.render(scene,camera)
-})
-}catch(e){if(session)await session.end().catch(()=>{});note.textContent='Wall AR unavailable or permission denied. Try Quick Trace.'}
+const $=id=>document.getElementById(id)
+const hud=$('hud'),place=$('place'),guide=$('guide'),manual=$('manualAR'),distance=$('distanceAR')
+if(!navigator.xr){note.textContent='Wall AR needs a compatible WebXR browser. Quick Trace is available.';return}
+let session,renderer,source,mesh,ended=false,locked=false,hand=false,ready=false,last=-Infinity
+const status=t=>{if(guide.textContent!==t)guide.textContent=t}
+const preventSelect=e=>e.preventDefault()
+function cleanup(){
+ hud.removeEventListener("beforexrselect",preventSelect)
+ if(ended)return
+ ended=true
+ if(mesh)window.arLayout=Object.fromEntries([...hud.querySelectorAll("#sliders3 input,#form3,#widthAR,#distanceAR,#alphaAR")].map(e=>[e.id,e.value]));renderer?.setAnimationLoop(null)
+ try{source?.cancel()}catch{}
+ if(mesh){mesh.geometry.dispose();mesh.material.map.dispose();mesh.material.dispose()}
+ renderer?.dispose();hud.hidden=true;wallAR.disabled=false
+ if(!desk.open)studio()
 }
-</script><style>#corner{padding:14px;text-align:center}#view{width:min(96%,70vh);touch-action:none;background:#28282a}#corner p{margin:10px auto;max-width:620px}#corner button,#corner label{margin:4px;padding:11px}#corner input{max-width:110px}</style>
+function mode(value){
+ hand=value;ready=false;last=-Infinity;locked=false
+ if(mesh)mesh.visible=false
+ $('depthRow').hidden=!hand
+ manual.textContent=hand?'Find wall':'Manual distance'
+ place.textContent='Place';place.disabled=false
+}
+try{
+ wallAR.disabled=true;stopVideo()
+ session=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['dom-overlay'],optionalFeatures:['hit-test','local-floor'],domOverlay:{root:hud}})
+ session.addEventListener('end',cleanup,{once:true})
+ desk.close();hud.hidden=false;leave.onclick=()=>session.end()
+ hud.addEventListener("beforexrselect",preventSelect)
+ place.disabled=manual.disabled=true;place.textContent='Place';$('depthRow').hidden=true
+ status('Loading wall tracking…')
+ const T=await import('https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js')
+ await art.decode()
+ if(ended)return
+ renderer=new T.WebGLRenderer({alpha:true,antialias:true})
+ renderer.xr.enabled=true;renderer.xr.setReferenceSpaceType('local')
+ await renderer.xr.setSession(session)
+ if(ended)return
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(),texture=new T.Texture(art)
+ texture.colorSpace=T.SRGBColorSpace;texture.needsUpdate=true
+ mesh=new T.Mesh(new T.PlaneGeometry(1,1,128,24),new T.MeshBasicMaterial({map:texture,side:T.DoubleSide,transparent:true,depthWrite:false}))
+ const surface=$('form3'),edit=$('edit3'),reset=$('reset3'),rescan=$('rescan3')
+const params=[...$('sliders3').querySelectorAll('input')]
+const plate=new T.Group()
+scene.add(plate);plate.add(mesh)
+const ratio=art.naturalHeight/art.naturalWidth,verts=mesh.geometry.attributes.position,uv=mesh.geometry.attributes.uv
+let dirty=true,profile=[{x:0,z:0,s:0}],arc=[],scanInfo='',span=0
+const value=name=>Number($('ar'+name).value)
+function changed(){
+ dirty=true
+ const form=surface.value
+ for(const el of params)el.nextElementSibling.textContent=el.value
+ $('rowradius').hidden=!['round','concave'].includes(form)
+ $('rowcolumn').hidden=form!=='square'
+ $('rowbend').hidden=!['inner','outer'].includes(form)
+ rescan.hidden=form!=='scan'
+}
+function zero(){
+ for(const el of params)el.value=el.defaultValue
+ widthAR.value=180;surface.value='flat';profile=[{x:0,z:0,s:0}];arc=[];changed()
+}
+reset.onclick=zero;zero();if(window.arLayout){for(const [key,val] of Object.entries(window.arLayout)){const el=$(key);if(el&&el.closest("#arBar")&&["INPUT","SELECT"].includes(el.tagName))el.value=val}changed()}edit.open=false;edit.hidden=true
+rescan.onclick=()=>{profile=[{x:0,z:0,s:0}];arc=[];dirty=true}
+edit.oninput=changed;widthAR.oninput=changed
+const cursors=new Map()
+hud.style.pointerEvents='auto';hud.style.touchAction='none'
+const adjust=(el,num)=>{el.value=Math.round(num);changed()}
+hud.onpointerdown=e=>{
+ if(!locked||e.target!==hud)return
+ hud.setPointerCapture(e.pointerId);cursors.set(e.pointerId,[e.clientX,e.clientY])
+}
+hud.onpointermove=e=>{
+ if(!cursors.has(e.pointerId)||!locked)return
+ const [x0,y0]=cursors.get(e.pointerId),x1=e.clientX,y1=e.clientY
+ if(cursors.size===1){
+ const factor=100*Math.max(.2,eye.distanceTo(plate.position))/Math.max(320,innerHeight)
+ adjust($('arside'),value('side')+(x1-x0)*factor)
+ adjust($('arup'),value('up')-(y1-y0)*factor)
+ }else{
+ const [a,b]=[...cursors].find(([id])=>id!==e.pointerId)[1]
+ const length=Math.hypot(x0-a,y0-b)
+ if(length>15)adjust(widthAR,widthAR.value*Math.hypot(x1-a,y1-b)/length)
+ }
+ cursors.set(e.pointerId,[x1,y1])
+}
+hud.onlostpointercapture=e=>cursors.delete(e.pointerId)
+const sample=new T.Vector3(),sampleMatrix=new T.Matrix4()
+function scan(frame,space){
+ if(!source){scanInfo='No scan data. Choose a surface manually.';return}
+ let hits=[]
+ try{hits=frame.getHitTestResults(source)}catch{}
+ for(const hit of hits){
+ const pose=hit.getPose(space);if(!pose)continue
+ sampleMatrix.fromArray(pose.transform.matrix)
+ if(Math.abs(sampleMatrix.elements[5])>.45)continue
+ sample.setFromMatrixPosition(sampleMatrix);plate.worldToLocal(sample)
+ const {x,y,z}=sample
+ if(Math.abs(y)>.35||Math.abs(x)>5||Math.abs(z)>Math.min(2,.12+Math.abs(x)*2))continue
+ if(profile.some(p=>Math.abs(p.x-x)<.025))break
+ profile.push({x,z});profile.sort((a,b)=>a.x-b.x)
+ const center=profile.findIndex(p=>p.x===0)
+ arc=[profile[center]]
+ for(const dir of [-1,1]){
+ let last=profile[center];last.s=0
+ for(let i=center+dir;profile[i];i+=dir){
+ const pt=profile[i],dist=Math.hypot(pt.x-last.x,pt.z-last.z)
+ if(dist>.20)break
+ pt.s=last.s+dir*dist
+ if(dir===1)arc.push(pt);else arc.unshift(pt)
+ last=pt
+ }}
+ dirty=true;break
+ }
+ scanInfo=arc.length<5?'Aim the center across the wall at placement height.':Math.round(100*(arc[arc.length-1].s-arc[0].s))+' cm sampled. '+(span?'Outside scan stays flat.':'Check fit.')
+}
+function deform(){
+ if(!dirty)return
+ dirty=false;span=0
+ const form=surface.value,w=widthAR.value/100,h=w*ratio*value('stretch')/100,rad=Math.PI/180,r=value('radius')/100,L=value('column')/100
+ mesh.rotation.set(value('pitch')*rad,value('yaw')*rad,value('roll')*rad,'YXZ')
+ mesh.position.set(0,0,value('out')/100)
+ for(let i=0;i<verts.count;i++){
+ const y=(uv.getY(i)-.5)*h,u=(uv.getX(i)-.5)*w+value('side')/100+y*Math.tan(value('slant')*rad)
+ let x=u,z=0
+ if(form==='outer'||form==='inner'){
+ const a=value('bend')*rad;x=Math.cos(a)*u;z=Math.abs(u)*Math.sin(a)*(form==='outer'?-1:1)
+ }else if(form==='round'||form==='concave'){
+ const a=Math.max(-Math.PI,Math.min(Math.PI,u/r));x=r*Math.sin(a);z=(1-Math.cos(a))*r*(form==='round'?-1:1)
+ }else if(form==='square'){
+ const a=Math.min(Math.abs(u),2*L);x=Math.sign(u)*(a<L/2?a:a<1.5*L?L/2:2*L-a);z=-Math.min(L,Math.max(0,a-L/2))
+ }else if(form==='scan'&&arc.length>=5){
+ let j=arc.findIndex(p=>p.s>=u)
+ if(j<=0){const end=j<0?arc.at(-1):arc[0];x=end.x+u-end.s;z=end.z;span++}
+ else{const a=arc[j-1],b=arc[j],t=(u-a.s)/(b.s-a.s);x=a.x+t*(b.x-a.x);z=a.z+t*(b.z-a.z)}
+ }
+ verts.setXYZ(i,x,y+value('up')/100,z)
+ }
+ verts.needsUpdate=true;mesh.geometry.computeBoundingSphere()
+}
+
+ alphaAR.value=window.arLayout?.alphaAR||Number(fade.value)||65
+ mode(false);manual.disabled=false
+ const matrix=new T.Matrix4(),normal=new T.Vector3(),eye=new T.Vector3(),forward=new T.Vector3(),toward=new T.Vector3()
+ manual.onclick=()=>mode(!hand)
+ place.onclick=()=>{
+ if(locked){mode(hand);manual.hidden=false;edit.hidden=true;profile=[{x:0,z:0,s:0}];arc=[];dirty=true;return}
+ if(!ready||!mesh.visible){mode(true);status('Aim straight at the wall. Set distance, then tap Place.');return}
+ locked=true;edit.hidden=false;place.textContent='Reposition';manual.hidden=true;$('depthRow').hidden=true
+ status(hand?'Placed at estimated distance. Check alignment.':'Placed for this session.')
+ }
+ manual.hidden=false
+ let tried=false
+ renderer.setAnimationLoop((time,frame)=>{
+ if(ended||!frame)return
+ const space=renderer.xr.getReferenceSpace(),viewer=frame.getViewerPose(space)
+ if(!viewer){ready=false;status('Tracking paused. Move slowly back to the same view.');return}
+ if(!locked){
+ matrix.fromArray(viewer.transform.matrix);eye.setFromMatrixPosition(matrix)
+ forward.set(0,0,-1).transformDirection(matrix)
+ if(hand){
+ plate.position.copy(eye).addScaledVector(forward,Number(distance.value)/100)
+ plate.rotation.y=Math.atan2(-forward.x,-forward.z)
+ $('distanceLabel').textContent=(distance.value/100).toFixed(2)+' m'
+ ready=true;status('Estimated depth. Face the wall straight on, set distance and tap Place.')
+ }else{
+ let hits=[]
+ try{if(source)hits=frame.getHitTestResults(source)}catch{source=null}
+ for(const hit of hits){
+ const pose=hit.getPose(space);if(!pose)continue
+ matrix.fromArray(pose.transform.matrix);normal.setFromMatrixColumn(matrix,1)
+ if(Math.abs(normal.y)>.35)continue
+ plate.position.setFromMatrixPosition(matrix)
+ toward.subVectors(eye,plate.position)
+ if(normal.dot(toward)<0)normal.negate()
+ plate.rotation.y=Math.atan2(normal.x,normal.z);last=time;break
+ }
+ ready=time-last<850
+ status(ready?(time===last?'Wall found. Tap Place.':'Holding last wall position briefly.'):tried&&!source?'Wall detection unavailable. Tap Manual distance.':'Scan slowly across the wall or choose Manual distance.')
+ }
+ mesh.visible=ready
+ place.textContent=ready?'Place':'Set distance'
+ }else{manual.hidden=true;if(surface.value==='scan'){scan(frame,space);status(scanInfo)}else status('Placed · Drag to move, pinch to resize.')}
+ deform();meters.value=widthAR.value/100+' m'
+ mesh.material.opacity=alphaAR.value/100;renderer.render(scene,camera)
+ })
+ try{source=await session.requestHitTestSource({space:await session.requestReferenceSpace('viewer')})}catch{}
+ tried=true
+ if(!source&&!ended&&!locked)mode(true)
+}catch(e){
+ if(session)await session.end().catch(()=>{})
+ cleanup()
+ note.textContent=e.name==='NotAllowedError'?'Allow camera and AR access, then try again.':'Could not start Wall AR ('+e.name+'). Try Quick Trace.'
+}
+}</script><style>#corner{padding:14px;text-align:center}#view{width:min(96%,70vh);touch-action:none;background:#28282a}#corner p{margin:10px auto;max-width:620px}#corner button,#corner label{margin:4px;padding:11px}#corner input{max-width:110px}</style>
 <dialog id="corner"><b>Corner studio <em>β</em></b> <button id="done">Back</button><p>Use seven yellow tape patches. Mark the shared corner with 1, then match the six outer points. Drag dots to correct them or drag the art to move it.</p>
 <canvas id="view" width="720" height="720"></canvas><br>
 <select id="mode" aria-label="Projection"><option>Warp around corner</option><option>Cut stencil</option><option>Illusion from here</option></select>
@@ -244,4 +450,106 @@ exportArt.onclick=()=>{let old=show;show=false;draw();let a=document.createEleme
 <div class="row">Sketch style<select id="kind"><option value="photo">Photo contours</option><option value="ink">Preserve dark ink</option></select></div>
 <div class="row">Line detail<input type="range" min="1" max="100" value="56" id="detail" aria-label="Line detail"></div>
 <div class="row">Warehouse fit<select id="fold"><option value="wrap">Fold over corner</option><option value="illusion">One-view illusion</option></select></div>
-<footer><button class="quiet" id="flip">View original</button><button id="applyArt">Use sketch</button></footer><p id="prepStatus" role="status"></p></dialog><script src="warehouse.js"></script><dialog id="checkPanel" style="max-width:480px;height:auto;padding:24px"><button onclick="checkPanel.close()">Back</button><h2>Pick up where you left off</h2><p>Flat walls only. Start the camera and align your art before saving. This browser keeps a photo of the wall and a copy of the visible design. Anyone using this browser can reopen it.</p><input id="checkName" maxlength="50" placeholder="Checkpoint name"><button id="checkSave">Save on device</button><p>To resume, frame the same wall and hold the phone still. Select a checkpoint to match it.</p><div id="checkList"></div><p role="status" id="checkStatus"></p></dialog><script src="resume.js"></script></html>
+<footer><button class="quiet" id="flip">View original</button><button id="applyArt">Use sketch</button></footer><p id="prepStatus" role="status"></p></dialog><script src="warehouse.js"></script><dialog id="checkPanel" style="max-width:480px;height:auto;padding:24px"><button onclick="checkPanel.close()">Back</button><h2>Pick up where you left off</h2><p>Flat walls only. Start the camera and align your art before saving. This browser keeps a photo of the wall and a copy of the visible design. Anyone using this browser can reopen it.</p><input id="checkName" maxlength="50" placeholder="Checkpoint name"><button id="checkSave">Save on device</button><p>To resume, frame the same wall and hold the phone still. Select a checkpoint to match it.</p><div id="checkList"></div><p role="status" id="checkStatus"></p></dialog><script src="resume.js"></script><script>
+let muralID=null
+const localDB=()=>new Promise((resolve,reject)=>{
+ const r=indexedDB.open('sketched-out-studio',2)
+ r.onupgradeneeded=()=>{for(const name of ['projects','elements'])if(!r.result.objectStoreNames.contains(name))r.result.createObjectStore(name,{keyPath:'id'})}
+ r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)
+})
+async function projectStore(action,data,store='projects'){
+ const db=await localDB()
+ return new Promise((resolve,reject)=>{
+ const t=db.transaction(store,'readwrite'),r=t.objectStore(store)[action](data)
+ t.oncomplete=()=>{db.close();resolve(r.result)};t.onabort=()=>{db.close();reject(t.error)}
+ })
+}
+let rows=[],urls=[]
+function showTiles(){
+ urls.forEach(url=>URL.revokeObjectURL(url));urls=[];tiles.replaceChildren()
+ const filtered=rows.filter(r=>r.title.toLowerCase().includes(queryProjects.value.trim().toLowerCase()))
+ boardNote.textContent=filtered.length?'':rows.length?'No matching projects.':'Your first saved mural will appear here.'
+ for(const row of filtered){
+ const tile=document.createElement('div');tile.className='tile'
+ const open=document.createElement('button');open.className='openTile'
+ const image=document.createElement('img');image.alt='';image.src=URL.createObjectURL(row.thumb||row.file);urls.push(image.src)
+ const title=document.createElement('strong');title.textContent=row.title
+ const time=document.createElement('time');time.textContent=new Date(row.date).toLocaleString()
+ open.append(image,title,time);tile.append(open)
+ open.onclick=()=>{board.close();studio();muralID=row.id;projectTitle.value=row.title;art.src=URL.createObjectURL(row.file);window.layerDoc=row.design||null;window.arLayout=row.ar||null
+ size.value=row.scale;fade.value=row.opacity;x=row.x*stage.clientWidth;y=row.y*stage.clientHeight;render();savedMsg.textContent='Reopened device save. Place again in AR.'}
+ for(const label of ['Rename','Delete']){
+ const button=document.createElement('button');button.className='mini';button.textContent=label
+ button.onclick=async()=>{try{
+ if(label==='Rename'){const name=prompt('Project name',row.title)?.trim().slice(0,120);if(!name)return
+ await projectStore('put',{...row,title:name});if(muralID===row.id)projectTitle.value=name}
+ else{if(!confirm('Delete this device copy of '+row.title+'?'))return
+ await projectStore('delete',row.id);if(muralID===row.id)muralID=null}
+ await dashboard()
+ }catch{boardNote.textContent='Unable to update device storage.'}}
+ tile.append(button)}
+ tiles.append(tile)
+ }}
+async function dashboard(){
+ if(desk.open)desk.close()
+ cover.src=art.src;currentTitle.textContent=projectTitle.value||'From sketch to wall.'
+ if(!board.open)board.showModal()
+ try{rows=(await projectStore('getAll')).sort((a,b)=>b.date-a.date);showTiles()}catch{boardNote.textContent='Device storage unavailable. Try Cloud library.'}
+}
+queryProjects.oninput=showTiles
+continueWork.onclick=()=>{board.close();studio()}
+allProjects.onclick=dashboard
+cloudBtn.onclick=()=>{continueWork.click();cloud.showModal()}
+cornerBtn.onclick=()=>{continueWork.click();launchCorner.click()}
+roomBtn.onclick=()=>mock.showModal()
+newFile.onchange=()=>{
+ const file=newFile.files[0];if(!file)return
+ const transfer=new DataTransfer();transfer.items.add(file);upload.files=transfer.files
+ newFile.value='';continueWork.click();upload.dispatchEvent(new Event('change'))
+}
+function freshTitle(name){window.layerDoc=null;muralID=null;window.arLayout=null;projectTitle.value=name.replace(/\.[^.]+$/,'').slice(0,120);savedMsg.textContent='New artwork · Save to keep a device copy.'}
+async function saveLocal(copy){
+ localSave.disabled=localCopy.disabled=true
+ try{
+ await art.decode()
+ const title=projectTitle.value.trim()||'Untitled mural'
+ const thumb=document.createElement('canvas'),r=Math.min(1,380/Math.max(art.naturalWidth,art.naturalHeight))
+ thumb.width=Math.max(1,art.naturalWidth*r);thumb.height=Math.max(1,art.naturalHeight*r);thumb.getContext('2d').drawImage(art,0,0,thumb.width,thumb.height)
+ const id=copy||!muralID?crypto.randomUUID():muralID
+ const row={id,design:window.layerDoc||null,title:copy?(title+' copy').slice(0,120):title,date:Date.now(),file:await(await fetch(art.src)).blob(),thumb:await new Promise(ok=>thumb.toBlob(ok)),ar:window.arLayout||null,x:x/stage.clientWidth,y:y/stage.clientHeight,scale:size.value,opacity:fade.value}
+ await projectStore('put',row);muralID=id;projectTitle.value=row.title;savedMsg.textContent='Saved on this device · '+new Date().toLocaleTimeString()
+ }catch(e){savedMsg.textContent='Could not save. Check device storage.'}finally{localSave.disabled=localCopy.disabled=false}
+}
+localSave.onclick=()=>saveLocal(false);localCopy.onclick=()=>saveLocal(true)
+</script><style>
+#compose[open]{display:grid;grid-template-columns:1fr 310px;grid-template-rows:auto minmax(0,1fr);background:#121311;overflow:hidden}
+#compose header{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px}
+#compose header b{margin-right:auto}#compose button,#compose label{background:#30312e;color:#fafafa;padding:11px 14px;border-radius:10px;font-size:14px}
+#compose .hot,#compose [aria-pressed=true]{background:#deff41;color:#111}
+#workarea{min-width:0;min-height:0;position:relative;background-color:#454644;background-image:radial-gradient(#686968 1px,transparent 1px);background-size:20px 20px}
+#compose #palette{overflow:auto;padding:12px}
+#compose .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0}
+#compose select,#compose input{max-width:100%;background:#272825;color:white;border:1px solid #53554f;border-radius:8px;padding:9px}
+#compose input[type=range]{width:55%;padding:0}#compose input[type=color]{height:40px;width:46px;padding:2px}
+#compose small{display:block;margin:15px 0 8px}
+#compose .tray{display:flex;overflow-x:auto;gap:7px;padding:3px}
+#compose .tray button{flex:none}
+#compose #stack button{width:100%;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:5px}
+#compose #hint{font-size:13px;line-height:1.4;margin:4px 0}
+#compose img{position:static;object-fit:contain;width:48px;height:42px}
+#compose .canvas-container{position:absolute!important;inset:0}
+@media(max-width:780px){#compose[open]{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) min(38svh,335px)}#compose header b{display:none}#compose header{padding:8px;gap:5px}#compose button,#compose label{padding:10px 8px}#compose #palette{padding:4px 12px 18px}#compose header .hot{margin-left:auto}}
+</style>
+<dialog id="compose"><header><b>Canvas</b><button id="backLayers">Back</button><button id="undoDesign" aria-label="Undo">Undo</button><button id="redoDesign" aria-label="Redo">Redo</button><button id="saveLayers">Save</button><button id="outlineLayers">Sketch</button><button id="placeLayers" class="hot">Place</button></header>
+<div id="workarea"><canvas id="designCanvas"></canvas></div>
+<div id="palette">
+<div class="tray"><button id="chooseTool" aria-pressed="true">Select</button><button id="panTool">Pan</button><button id="penTool">Draw</button><button id="minusZoom">−</button><button id="plusZoom">+</button><button id="fitAll">Fit</button></div>
+<p id="hint" role="status">Drag to move. Pull handles to scale or rotate.</p>
+<div class="row"><label>+ Image<input id="layerImage" hidden type="file" accept="image/*" multiple></label><button id="addWords">+ Text</button><input aria-label="Color" type="color" id="pigment" value="#deff41"><button id="seeStack">Layers ↓</button></div>
+<div id="fontOptions" hidden><input id="wordValue" placeholder="Type your text" aria-label="Layer text"><div class="row"><select id="typeface" aria-label="Font"><option>Arial</option><option>Georgia</option><option>Impact</option><option>monospace</option><option>cursive</option></select><label>Import font<input type="file" hidden id="fontFile" accept=".ttf,.otf,.woff,.woff2"></label></div></div>
+<div id="strokeOptions" hidden>Brush <input aria-label="Brush width" type="range" id="nib" min="1" max="60" value="6"></div>
+<small>ELEMENT LIBRARY</small><input id="findAsset" type="search" placeholder="Find an element"><div class="tray" id="assets"></div>
+<div class="row"><button id="keepElement">Save element</button><button id="copyElement">Duplicate</button><button id="removeElement">Delete</button></div>
+<div id="transformPanel"></div>
+<small>LAYERS · FRONT TO BACK</small><div class="row"><button id="raiseObj">Raise</button><button id="lowerObj">Lower</button><button id="hideObj">Hide / show</button></div><div id="stack"></div><button id="versionSave">Save separate version</button>
+</div></dialog><script src="layers.js"></script><style>#compose button:disabled{opacity:.4}#compose .tray button{font-size:15px}#compose header button{font-size:13px;padding:10px 8px}@media(max-width:390px){#compose header button{font-size:12px;padding:10px 6px}}</style></html>

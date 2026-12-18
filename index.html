@@ -11,7 +11,7 @@
 <g transform="rotate(-14 450 405)" stroke="#151413" stroke-width="18"><path fill="#dbff48" d="M20 420Q410 -70 880 420Q450 920 20 420Z"/><path fill="ivory" d="M60 420Q430 42 840 420Q415 800 60 420Z"/><circle cx="450" cy="420" r="177" fill="#ff583b"/><circle cx="450" cy="420" r="115" fill="#121212"/><path fill="ivory" stroke="none" d="M465 260Q470 400 590 400Q460 410 455 550Q450 410 320 405Q450 400 465 260"/></g>
 <rect width="900" height="810" fill="url(#brick)"/><rect width="900" height="810" filter="url(#grain)" opacity=".33"/></svg><button>+ Walk closer</button></article></main>
 <section id="plans"><small>MEMBERSHIPS / PREVIEW</small><div><b>Sketch · Free</b><p>Import your art and trace with a steady phone.</p></div><div><b>Artist · Planned</b><p>Generate variations and edit your references.</p></div><div><b>Crew · Planned</b><p>Share layouts with the artists on your team.</p></div></section>
-<dialog id="desk"><div id="stage"><video playsinline muted autoplay></video><img draggable="false" alt="Tracing reference"></div><aside><button id="wallAR">Wall AR β</button><button onclick="cloud.showModal()">My murals</button><button id="cam">Start camera</button><label>Import art<input hidden type=file accept="image/*" id="upload"></label><button onclick="resetArt()">Reset</button><button onclick="desk.close()">Exit</button><span>Opacity <input aria-label="Opacity" id="fade" type=range value=65></span><span>Scale <input aria-label="Scale" id="size" type=range min=10 max=400 value=85></span><div id="note">Drag to align. Keep the phone still. Quick Trace follows the screen.</div></aside></dialog>
+<dialog id="desk"><div id="stage"><video playsinline muted autoplay></video><img draggable="false" alt="Tracing reference"></div><aside><button id="launchCorner">Corner studio</button><button id="wallAR">Wall AR β</button><button onclick="cloud.showModal()">My murals</button><button id="cam">Start camera</button><label>Import art<input hidden type=file accept="image/*" id="upload"></label><button onclick="resetArt()">Reset</button><button onclick="desk.close()">Exit</button><span>Opacity <input aria-label="Opacity" id="fade" type=range value=65></span><span>Scale <input aria-label="Scale" id="size" type=range min=10 max=400 value=85></span><div id="note">Drag to align. Keep the phone still. Quick Trace follows the screen.</div></aside></dialog>
 <script>
 for(let i=0;i<36;i++)rays.innerHTML+='<path transform="rotate('+i*10+' 450 405)" fill="'+['#ff4d32','#121212','#f9eed5'][i%3]+'" d="M440 330L365 -300L485 -210Z"/>'
 const art=document.querySelector('img'),v=document.querySelector('video')
@@ -116,4 +116,78 @@ mesh.scale.setScalar(widthAR.value/100);meters.value=widthAR.value/100+' m';mesh
 })
 }catch(e){if(session)await session.end().catch(()=>{});note.textContent='Wall AR unavailable or permission denied. Try Quick Trace.'}
 }
+</script><style>#corner{padding:14px;text-align:center}#view{width:min(96%,70vh);touch-action:none;background:#28282a}#corner p{margin:10px auto;max-width:620px}#corner button,#corner label{margin:4px;padding:11px}#corner input{max-width:110px}</style>
+<dialog id="corner"><b>Corner studio <em>β</em></b> <button id="done">Back</button><p>Use seven yellow tape patches. Mark the shared corner with 1, then match the six outer points. Drag dots to correct them or drag the art to move it.</p>
+<canvas id="view" width="720" height="720"></canvas><br>
+<select id="mode" aria-label="Projection"><option>Warp around corner</option><option>Cut stencil</option><option>Illusion from here</option></select>
+<button id="snap">Capture camera</button><label>Room photo<input hidden type="file" accept="image/*" id="room"></label><button id="findTape">Find tape</button><button id="dots">Hide guides</button><button id="again">Reset</button>
+<p>Width <input id="wide" type="range" min="25" max="250" value="100"> Height <input id="high" type="range" min="25" max="250" value="100"> Fade <input type="range" id="mix" value="80"></p><p id="msg" role="status"></p><button id="exportArt">Export preview</button></dialog>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),canvas=$('view'),ctx=canvas.getContext('2d'),buffer=()=>Object.assign(document.createElement('canvas'),{width:720,height:720}).getContext('2d',{willReadFrequently:true}),photo=buffer(),src=buffer(),layer=buffer(),msg=$('msg')
+const faces=[[[6,5,0,1],-1,-1],[[1,0,3,2],-1,0],[[0,5,4,3],0,0]]
+let pts,dx,dy,show=true,drag,hasPhoto=false,data
+function reset(){pts=[[360,280],[56,145],[56,534],[360,672],[664,534],[664,145],[360,32]];dx=dy=0;wide.value=high.value=100}
+function draw(){
+if(!data)return
+ctx.clearRect(0,0,720,720);ctx.drawImage(photo.canvas,0,0)
+let out=layer.createImageData(720,720),m=mode.selectedIndex,w=100/wide.value,h=100/high.value
+for(let [ids,ox,oy] of faces){
+let q=ids.map(i=>pts[i])
+for(let tri of [[0,1,2],[0,2,3]]){
+let [[a,b],[c,d],[e,f]]=tri.map(i=>q[i]),det=(c-a)*(f-b)-(e-a)*(d-b)
+if(Math.abs(det)<1)continue
+for(let y=Math.min(b,d,f);y<=Math.max(b,d,f);y++)for(let x=Math.min(a,c,e);x<=Math.max(a,c,e);x++){
+let s=((x-a)*(f-b)-(y-b)*(e-a))/det,t=((y-b)*(c-a)-(x-a)*(d-b))/det
+if(s<0||t<0||s+t>1.000001)continue
+let u=ox+(tri[1]==1?s+t:s),v=oy+(tri[1]==1?t:s+t)
+if(m===0){
+let ang=Math.atan2(v,u);if(ang< -1e-8)ang+=2*Math.PI
+ang*=4/3
+let r=Math.max(Math.abs(u),Math.abs(v))/Math.max(Math.abs(Math.cos(ang)),Math.abs(Math.sin(ang)))
+u=r*Math.cos(ang);v=r*Math.sin(ang)
+}else if(m===2){u=x/360-1;v=y/360-1}
+let X=Math.round(359.5+(u*359.5-dx)*w),Y=Math.round(359.5+(v*359.5-dy)*h)
+if(X<0||Y<0||X>=720||Y>=720)continue
+let from=(Y*720+X)*4,to=(y*720+x)*4
+for(let k=0;k<4;k++)out.data[to+k]=data[from+k]
+}}}
+layer.putImageData(out,0,0);ctx.globalAlpha=mix.value/100;ctx.drawImage(layer.canvas,0,0);ctx.globalAlpha=1
+if(show){
+ctx.strokeStyle='#daff44';ctx.lineWidth=3
+for(let [ids] of faces){ctx.beginPath();ids.forEach(i=>ctx.lineTo(...pts[i]));ctx.closePath();ctx.stroke()}
+pts.forEach(([x,y],i)=>{ctx.beginPath();ctx.arc(x,y,20,0,7);ctx.fillStyle='#daff44';ctx.fill();ctx.fillStyle='black';ctx.font='bold 22px Arial';ctx.textAlign='center';ctx.fillText(i+1,x,y+8)})}}
+$('launchCorner').onclick=async()=>{await art.decode();src.clearRect(0,0,720,720);let r=720/Math.max(art.naturalWidth,art.naturalHeight),a=art.naturalWidth*r,b=art.naturalHeight*r;src.drawImage(art,360-a/2,360-b/2,a,b);data=src.getImageData(0,0,720,720).data;if(!pts)reset();corner.showModal();draw();msg.textContent='Still preview only. Capture from your intended viewing position.'}
+done.onclick=()=>corner.close()
+function capture(image,w,h){let r=720/Math.max(w,h);photo.clearRect(0,0,720,720);photo.drawImage(image,360-w*r/2,360-h*r/2,w*r,h*r);hasPhoto=true;findTape.click()}
+snap.onclick=()=>{if(!v.videoWidth||!v.srcObject){msg.textContent='Go back and start the camera first.';return}capture(v,v.videoWidth,v.videoHeight);stopVideo()}
+room.onchange=async()=>{if(room.files[0]){let im=await createImageBitmap(room.files[0]);capture(im,im.width,im.height);im.close()}}
+findTape.onclick=()=>{
+if(!hasPhoto){msg.textContent='Add a room photo or capture the camera first.';return}
+let pixels=photo.getImageData(0,0,720,720).data,mask=new Uint8Array(720*720),marks=[]
+for(let i=0;i<mask.length;i++){let j=i*4,r=pixels[j],g=pixels[j+1],b=pixels[j+2];mask[i]=r>125&&g>115&&Math.min(r,g)>b*1.65&&Math.abs(r-g)<75}
+for(let i=0;i<mask.length;i++)if(mask[i]){
+let stack=[i],x=0,y=0,n=0;mask[i]=0
+while(stack.length){let j=stack.pop();x+=j%720;y+=Math.floor(j/720);n++;for(let k of [j-720,j+720,j-1,j+1])if(mask[k]&&Math.abs(k%720-j%720)<2){mask[k]=0;stack.push(k)}}
+if(n>=12&&n<6000)marks.push([Math.round(x/n),Math.round(y/n)])
+}
+if(marks.length===7){
+let cx=marks.reduce((s,p)=>s+p[0]/7,0),cy=marks.reduce((s,p)=>s+p[1]/7,0)
+marks.sort((a,b)=>Math.hypot(a[0]-cx,a[1]-cy)-Math.hypot(b[0]-cx,b[1]-cy))
+let center=marks.shift(),top=marks.slice().sort((a,b)=>a[1]-b[1])[0]
+const angle=p=>Math.atan2(p[0]-center[0],center[1]-p[1])
+marks.sort((a,b)=>angle(b)-angle(a));let j=marks.indexOf(top)
+pts=[center,...marks.slice(j+1),...marks.slice(0,j+1)]
+msg.textContent='Seven candidates found. Check every point before tracing.'
+}else msg.textContent=marks.length+' yellow patches detected. Drag the seven points manually or retake.'
+draw()}
+function pos(e){let r=canvas.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top].map(z=>Math.max(0,Math.min(719,Math.round(z*720/r.width))))}
+canvas.onpointerdown=e=>{let [x,y]=pos(e);drag=[show?pts.findIndex(([a,b])=>Math.hypot(x-a,y-b)<36):-1,x,y];canvas.setPointerCapture(e.pointerId)}
+canvas.onpointermove=e=>{if(!drag)return;let [x,y]=pos(e),[i,a,b]=drag;if(i>=0)pts[i]=[x,y];else{dx+=x-a;dy+=y-b}drag=[i,x,y];draw()}
+canvas.onlostpointercapture=()=>drag=null
+again.onclick=()=>{reset();draw()}
+dots.onclick=()=>{show=!show;dots.textContent=show?'Hide guides':'Show guides';draw()}
+for(let el of [wide,high,mix,mode])el.oninput=draw
+exportArt.onclick=()=>{let old=show;show=false;draw();let a=document.createElement('a');a.download='corner-preview.png';a.href=canvas.toDataURL();a.click();show=old;draw()}
+})()
 </script></html>
